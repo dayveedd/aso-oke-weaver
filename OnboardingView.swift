@@ -3,6 +3,7 @@ import SwiftUI
 struct OnboardingView: View {
     // State to trigger the floating animation of the fabric cards
     @State private var isAnimating = false
+    @State private var navigateToWeaver = false
     
     var body: some View {
         // NavigationStack is required here so the "Start Now" button can push to ContentView
@@ -23,7 +24,6 @@ struct OnboardingView: View {
                         Text("WEAVER")
                             .font(.system(size: 54, weight: .black, design: .monospaced))
                             .foregroundColor(.white)
-                        // A brutalist text outline effect
                             .shadow(color: .black, radius: 0, x: 3, y: 3)
                             .shadow(color: .black, radius: 0, x: -1, y: -1)
                             .shadow(color: .black, radius: 0, x: 1, y: -1)
@@ -70,7 +70,12 @@ struct OnboardingView: View {
                     Spacer()
                     
                     // --- 4. START NOW BUTTON ---
-                    NavigationLink(destination: ContentView().navigationBarBackButtonHidden(true)) {
+                    Button(action: {
+                        HapticAndSoundManager.shared.playSound(.success) // Or .tap / .switchTab
+                        HapticAndSoundManager.shared.generateHaptic(style: .heavy)
+                        
+                        navigateToWeaver = true
+                    }) {
                         HStack {
                             Text("START WEAVING")
                             Image(systemName: "arrow.right")
@@ -89,6 +94,11 @@ struct OnboardingView: View {
                     }
                     .padding(.horizontal, 40)
                     .padding(.bottom, 40)
+                    
+                    .navigationDestination(isPresented: $navigateToWeaver) {
+                        ContentView()
+                            .navigationBarBackButtonHidden(true)
+                    }
                 }
             }
         }
@@ -96,7 +106,6 @@ struct OnboardingView: View {
 }
 
 // --- HELPER VIEW: Stylized Pattern Card ---
-// This acts as a visual teaser for the Aṣọ Oke patterns they will create later.
 struct PatternCard: View {
     var baseColor: Color
     
@@ -106,7 +115,6 @@ struct PatternCard: View {
                 .fill(baseColor)
                 .border(Color.black, width: 4)
             
-            // Abstract "Weave" lines to simulate the algorithmic thread logic
             VStack(spacing: 12) {
                 ForEach(0..<8) { _ in
                     Rectangle().fill(Color.black.opacity(0.2)).frame(height: 6)
@@ -119,7 +127,7 @@ struct PatternCard: View {
             }
         }
         .frame(width: 130, height: 180)
-        // Hard Neo-Brutalist shadow
+        
         .background(Rectangle().fill(Color.black).offset(x: 8, y: 8))
     }
 }

@@ -148,6 +148,9 @@ struct AssembleView: View {
                     withAnimation(.easeInOut) {
                         showCompletionModal = true
                     }
+                    
+                    HapticAndSoundManager.shared.playSound(.success)
+                    HapticAndSoundManager.shared.generateSuccessHaptic()
                 }) {
                     Text("FINISH PROJECT")
                         .font(.system(size: 18, weight: .black, design: .monospaced))
@@ -156,22 +159,19 @@ struct AssembleView: View {
                         .padding()
                         .background(Color.black)
                         .overlay(Rectangle().stroke(Color.black, lineWidth: 2))
-                    // Neo-brutalist button shadow
                         .background(Rectangle().fill(Color(white: 0.3)).offset(x: 4, y: 4))
                 }
                 .padding(.horizontal, 40)
                 .padding(.bottom, 20)
-                // Only enable the button if they have dressed the mannequin with at least one item
                 .disabled(maleDressed.isEmpty && femaleDressed.isEmpty)
                 .opacity((maleDressed.isEmpty && femaleDressed.isEmpty) ? 0.5 : 1.0)
             }
-            .blur(radius: showCompletionModal ? 5 : 0) // Blur background when modal is open
+            .blur(radius: showCompletionModal ? 5 : 0)
             
             // --- 6. COMPLETION POP-UP MODAL ---
             if showCompletionModal {
                 Color.black.opacity(0.4).ignoresSafeArea()
                     .onTapGesture {
-                        // Optional: Close modal if they tap outside
                         withAnimation { showCompletionModal = false }
                     }
                 
@@ -194,6 +194,8 @@ struct AssembleView: View {
                         // CLOSE BUTTON
                         Button(action: {
                             withAnimation { showCompletionModal = false }
+                            HapticAndSoundManager.shared.playSound(.tap)
+                            HapticAndSoundManager.shared.generateHaptic(style: .light)
                         }) {
                             Text("CLOSE")
                                 .font(.system(size: 14, weight: .bold, design: .monospaced))
@@ -206,10 +208,10 @@ struct AssembleView: View {
                         
                         // RESTART BUTTON
                         Button(action: {
-                            // This dismisses the current view and pops back
-                            // Depending on your Navigation structure, you may need a Root Binding here instead.
                             withAnimation { showCompletionModal = false }
                             presentationMode.wrappedValue.dismiss()
+                            HapticAndSoundManager.shared.playSound(.tap)
+                            HapticAndSoundManager.shared.generateHaptic(style: .light)
                         }) {
                             Text("RESTART")
                                 .font(.system(size: 14, weight: .bold, design: .monospaced))
@@ -225,7 +227,6 @@ struct AssembleView: View {
                 .padding(30)
                 .background(Color(red: 0.98, green: 0.96, blue: 0.90))
                 .border(Color.black, width: 4)
-                // Neo-brutalist shadow for the pop-up
                 .background(Rectangle().fill(Color.black).offset(x: 8, y: 8))
                 .padding(.horizontal, 30)
                 .transition(.scale.combined(with: .opacity))
@@ -253,9 +254,15 @@ struct AssembleView: View {
                 if (selectedGender == "MALE" && isMaleItem) {
                     maleDressed.insert(itemName)
                     updateFeedback(for: itemName)
+                    
+                    HapticAndSoundManager.shared.playSound(.drop)
+                    HapticAndSoundManager.shared.generateHaptic(style: .heavy)
                 } else if (selectedGender == "FEMALE" && isFemaleItem) {
                     femaleDressed.insert(itemName)
                     updateFeedback(for: itemName)
+                    
+                    HapticAndSoundManager.shared.playSound(.drop)
+                    HapticAndSoundManager.shared.generateHaptic(style: .heavy)
                 } else {
                     feedbackMessage = "Incorrect! The \(itemName) is traditionally part of the \(isMaleItem ? "MALE" : "FEMALE") attire."
                 }
@@ -308,7 +315,7 @@ struct AssembleView: View {
     }
 }
 
-// Updated Buba for the Dress-Up screen
+// Buba for the Dress-Up screen
 struct BubaAssembledView: View {
     let grid: [[Bool]]
     let style: AsoStyle
@@ -321,7 +328,7 @@ struct BubaAssembledView: View {
     }
 }
 
-// Ensure your AgbadaAssembledView uses lineWidth: 2 for the mannequin scale
+//AgbadaAssembledView uses lineWidth: 2 for the mannequin scale
 struct AgbadaAssembledView: View {
     let grid: [[Bool]]
     let style: AsoStyle

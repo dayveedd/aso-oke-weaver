@@ -28,19 +28,19 @@ struct AbetijaFilaShape: Shape {
         path.addLine(to: lBottom)
         path.addLine(to: lShoulderBottom)
         path.addLine(to: lShoulderTop)
-        path.closeSubpath() // This "blocks" the main head shape
+        path.closeSubpath()
         
         // --- 2. THE RIGHT EAR (A separate triangle) ---
         path.move(to: rShoulderTop)
         path.addLine(to: CGPoint(x: w, y: h * 0.3)) // Ear Tip
         path.addLine(to: rShoulderBottom)
-        path.closeSubpath() // This "blocks" the right ear from the head
+        path.closeSubpath()
         
         // --- 3. THE LEFT EAR (A separate triangle) ---
         path.move(to: lShoulderTop)
-        path.addLine(to: CGPoint(x: 0, y: h * 0.3)) // Ear Tip
+        path.addLine(to: CGPoint(x: 0, y: h * 0.3))
         path.addLine(to: lShoulderBottom)
-        path.closeSubpath() // This "blocks" the left ear from the head
+        path.closeSubpath()
         
         return path
     }
@@ -67,12 +67,11 @@ struct GeleShape: Shape {
         path.addLine(to: CGPoint(x: centerX + baseHalfWidth * 0.9, y: baseBottomY))
         path.addLine(to: baseTopRight)
         
-        // FIX: Curve the top of the band UPWARDS to fill the gap
+        // Curve the top of the band UPWARDS to fill the gap
         path.addQuadCurve(to: baseTopLeft, control: CGPoint(x: centerX, y: baseTopY - h * 0.05))
         path.closeSubpath()
         
         // --- 2. THE PLEAT LAYERS ---
-        // Start the first pleat slightly LOWER (overlapping the band) to seal the hole
         var currentLeftAnchor = CGPoint(x: baseTopLeft.x, y: baseTopY - h * 0.02)
         var currentRightAnchor = CGPoint(x: baseTopRight.x, y: baseTopY - h * 0.02)
         
@@ -181,12 +180,12 @@ struct AgbadaChestShape: Shape {
         let centerX = w * 0.5
         
         // --- Crucial Dimensions (Must match AgbadaShape exactly) ---
-        let neckDepth = h * 0.12      // The bottom tip of the V
-        let neckHalfWidth = w * 0.08  // The width of the neck opening at the top
+        let neckDepth = h * 0.12
+        let neckHalfWidth = w * 0.08  
         
         // --- Panel Dimensions ---
-        let panelHalfWidth = w * 0.2  // How wide the embroidery spreads across the chest
-        let panelBottomY = h * 0.5    // How far down the chest it goes
+        let panelHalfWidth = w * 0.2  
+        let panelBottomY = h * 0.5    
         
         // --- Drawing the Path (Clockwise motion) ---
         
@@ -226,10 +225,10 @@ struct IroShape: Shape {
         let h = rect.height
         
         // A classic trapezoid silhouette representing a wrapped skirt
-        path.move(to: CGPoint(x: w * 0.2, y: 0)) // Top left waist
-        path.addLine(to: CGPoint(x: w * 0.8, y: 0)) // Top right waist
-        path.addLine(to: CGPoint(x: w, y: h)) // Bottom right flare
-        path.addLine(to: CGPoint(x: 0, y: h)) // Bottom left flare
+        path.move(to: CGPoint(x: w * 0.2, y: 0)) 
+        path.addLine(to: CGPoint(x: w * 0.8, y: 0)) 
+        path.addLine(to: CGPoint(x: w, y: h))
+        path.addLine(to: CGPoint(x: 0, y: h))
         path.closeSubpath()
         
         return path
@@ -303,6 +302,8 @@ struct TailorView: View {
                                     withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
                                         selectedGarment = garment
                                     }
+                                    HapticAndSoundManager.shared.playSound(.switchTab)
+                                    HapticAndSoundManager.shared.generateHaptic(style: .medium)
                                 }) {
                                     Text(garment)
                                         .font(.system(size: 16, weight: .bold, design: .monospaced))
@@ -321,19 +322,18 @@ struct TailorView: View {
                             }
                         }
                         .padding(.horizontal)
-                        // This is the magic line: it forces the HStack to be at least the width of the screen,
-                        // which triggers the alignment to center if the buttons don't fill the space.
+                       
                         .frame(minWidth: geometry.size.width, alignment: .center)
                     }
                 }
-                // Set a fixed height for the selector area so it doesn't expand to fill the screen
+               
                 .frame(height: 60)
                 
                 Spacer()
                 
                 // --- THE CANVAS (TEXTURE MAPPING) ---
                 ZStack {
-                    // Stable Shadow Box
+                    
                     Rectangle()
                         .fill(Color.black)
                         .offset(x: 8, y: 8)
@@ -342,7 +342,6 @@ struct TailorView: View {
                         .fill(Color.white)
                         .overlay(Rectangle().stroke(Color.black, lineWidth: 4))
                     
-                    // Animated Content Container
                     ZStack {
                         if selectedGarment == "FÌLÀ" {
                             garmentView(shape: AbetijaFilaShape(), width: 240, height: 180)
@@ -387,7 +386,7 @@ struct TailorView: View {
                                 .transition(.opacity)
                         }
                     }
-                    .id(selectedGarment) // Forces clean view replacement
+                    .id(selectedGarment)
                     .rotationEffect(.degrees(selectedGarment == "FÌLÀ" ? -3 : (selectedGarment == "GÈLÈ" ? 3 : 0)))
                 }
                 .frame(maxWidth: 360, maxHeight: 440)
@@ -422,13 +421,11 @@ struct TailorView: View {
             .mask(shape)
             .overlay(shape.stroke(Color.black, lineWidth: 4))
             .frame(width: width, height: height)
-            .drawingGroup() // Flattens complex pattern to GPU for smooth animation
+            .drawingGroup()
     }
 }
 
 // --- 3. THE TILING ENGINE ---
-// This takes your 8x8 block and tiles it horizontally and vertically
-// to simulate wide, stitched Aso Oke fabric.
 struct StitchedFabric: View {
     let grid: [[Bool]]
     let style: AsoStyle
@@ -442,10 +439,9 @@ struct StitchedFabric: View {
                 ForEach(0..<rows, id: \.self) { _ in
                     HStack(spacing: 0) {
                         ForEach(0..<cols, id: \.self) { _ in
-                            // Reuse the ClothBlockRenderer from WeaveView
+                            
                             ClothBlockRenderer(grid: grid, style: style)
                                 .frame(width: 40, height: 40)
-                            // Simulate the stitched seam between strips
                                 .border(Color.black.opacity(0.3), width: 0.5) 
                         }
                     }

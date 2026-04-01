@@ -37,6 +37,8 @@ struct ContentView: View {
                             slideEdge = .trailing
                             if currentIndex > 0 { currentIndex -= 1 }
                         }
+                        HapticAndSoundManager.shared.playSound(.drop)
+                        HapticAndSoundManager.shared.generateHaptic(style: .heavy)
                     }
                     
                     // CENTER CARD
@@ -50,7 +52,6 @@ struct ContentView: View {
                                 )
                             )
                     }
-                    // Ensure the container is big enough for the card + its shadow
                     .frame(maxWidth: 400, maxHeight: 460)
                     
                     // RIGHT ARROW (NEXT)
@@ -59,6 +60,8 @@ struct ContentView: View {
                             slideEdge = .leading
                             if currentIndex < styles.count - 1 { currentIndex += 1 }
                         }
+                        HapticAndSoundManager.shared.playSound(.drop)
+                        HapticAndSoundManager.shared.generateHaptic(style: .heavy)
                     }
                 }
                 .padding(.horizontal, 10)
@@ -87,16 +90,13 @@ struct BrutalistCard: View {
     let cardBackground: Color
     
     var body: some View {
-        // Use ZStack to separate Shadow layer from Content layer
         ZStack {
-            // Layer 1: Hard Shadow (Offset Black Rectangle)
-            Rectangle()
+              Rectangle()
                 .fill(Color.black)
                 .offset(x: 8, y: 8)
             
             // Layer 2: Main Content + Border
             VStack(spacing: 0) {
-                // Top Image Area
                 ZStack {
                     Rectangle().fill(style.baseColor)
                     HStack(spacing: 20) {
@@ -105,7 +105,6 @@ struct BrutalistCard: View {
                     Text(style.name.uppercased())
                         .font(.system(size: 32, weight: .black, design: .monospaced))
                         .foregroundColor(.white)
-                    // Clean text shadow
                         .shadow(color: .black, radius: 0, x: 2, y: 2)
                 }
                 .frame(height: 200)
@@ -132,21 +131,19 @@ struct BrutalistCard: View {
                             .padding(.horizontal, 16)
                             .background(cardBackground)
                             .overlay(Rectangle().stroke(Color.black, lineWidth: 2))
-                        // Clean mini-shadow underneath
                             .background(Color.black.offset(x: 4, y: 4))
                     }
                 }
                 .padding(16)
             }
-            .background(Color.white) // Main white background
-            .overlay(Rectangle().stroke(Color.black, lineWidth: 4)) // Main border overlay
+            .background(Color.white)
+            .overlay(Rectangle().stroke(Color.black, lineWidth: 4))
         }
-        // Ensure the frame wraps tightly around the content layer, ignoring shadow offset
         .padding(.bottom, 8).padding(.trailing, 8)
     }
 }
 
-// 2. Clean Arrow Buttons
+// 2. Arrow Buttons
 struct BrutalistArrowButton: View {
     let icon: String
     let isDisabled: Bool
@@ -155,9 +152,7 @@ struct BrutalistArrowButton: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                // Shadow Layer
                 Rectangle().fill(Color.black).offset(x: 4, y: 4)
-                // Content Layer
                 Image(systemName: icon)
                     .font(.system(size: 24, weight: .bold))
                     .foregroundColor(.black)
@@ -165,14 +160,14 @@ struct BrutalistArrowButton: View {
                     .background(Color.white)
                     .overlay(Rectangle().stroke(Color.black, lineWidth: 3))
             }
-            .frame(width: 54, height: 54) // Fixed frame to contain shadow
+            .frame(width: 54, height: 54)
         }
         .disabled(isDisabled)
         .opacity(isDisabled ? 0.3 : 1.0)
     }
 }
 
-// 3. Clean Primary Action Button
+// 3. Primary Action Button
 struct BrutalistPrimaryButton: View {
     let text: String
     
@@ -184,14 +179,13 @@ struct BrutalistPrimaryButton: View {
         .font(.system(size: 18, weight: .heavy, design: .monospaced))
         .foregroundColor(.white)
         .frame(maxWidth: .infinity)
-        .padding() // Internal padding for the button
-        .background(Color.black) // The Button Color
-        .overlay(Rectangle().stroke(Color.black, lineWidth: 2)) // The Border
-        // THE FIX: Attach shadow directly to the background
+        .padding()
+        .background(Color.black)
+        .overlay(Rectangle().stroke(Color.black, lineWidth: 2))
         .background(
             Rectangle()
-                .fill(Color(white: 0.3)) // The Grey Shadow
-                .offset(x: 4, y: 4) // The minimal offset
+                .fill(Color(white: 0.3)) 
+                .offset(x: 4, y: 4)
         )
     }
 }
@@ -203,24 +197,20 @@ struct BrutalistHeader: View {
     
     var body: some View {
         HStack(alignment: .bottom) {
-            // LEFT: Text + Loader
             VStack(alignment: .leading, spacing: 5) {
-                Text("STEP 1") // CS "Flavor" text
+                Text("STEP 1")
                     .font(.system(size: 14, weight: .bold, design: .monospaced))
                     .opacity(0.6)
                 
                 Text("SELECT YOUR")
                     .font(.system(size: 20, weight: .bold, design: .monospaced))
                 
-                // Text + Loader Row
                 HStack(alignment: .center, spacing: 15) {
                     Text("BASE FABRIC")
                         .font(.system(size: 32, weight: .black, design: .default))
-                    // No underline, no background
-                    
-                    // The Animated Loader
+                   
                     CMDLoader(tintColor: currentStyle.baseColor)
-                        .padding(.bottom, 6) // Visual alignment correction
+                        .padding(.bottom, 6)
                 }
             }
             
@@ -228,9 +218,8 @@ struct BrutalistHeader: View {
             
             // RIGHT: Rotatable Star + Counter
             VStack(alignment: .trailing, spacing: 0) {
-                // Rotating Asterisk (More "code-like" than a star)
                 Image(systemName: "asterisk")
-                    .font(.system(size: 28, weight: .black)) // Thicker
+                    .font(.system(size: 28, weight: .black))
                     .foregroundColor(.black)
                     .rotationEffect(.degrees(Double(index) * 90))
                     .animation(.spring(response: 0.5, dampingFraction: 0.6), value: index)
@@ -277,15 +266,12 @@ struct CMDLoader: View {
         .padding(.vertical, 12)
         .background(Color.white)
         .overlay(Rectangle().stroke(Color.black, lineWidth: 3))
-        // Background Shadow
         .background(
             Rectangle()
                 .fill(Color.black)
                 .offset(x: 4, y: 4)
         )
         .onAppear {
-            // THE FIX: We delay the animation start by one "tick"
-            // This lets NavigationStack finish placing the view BEFORE we start animating.
             DispatchQueue.main.async {
                 animate = true
             }
@@ -299,29 +285,29 @@ struct AsoStyle: Identifiable {
     let description: String
     let baseColor: Color
     let accentColor: Color
-    let patternName: String // Placeholder for asset name later
+    let patternName: String
 }
 
-// 2. Our Mock Data
+// 2. Mock Data
 let asoOptions = [
     AsoStyle(
         name: "Sanyan",
         description: "The father of clothes. Natural wild silk in beige and brown.",
-        baseColor: Color(red: 0.85, green: 0.78, blue: 0.65), // Beige
-        accentColor: Color(red: 0.45, green: 0.35, blue: 0.25), // Brown
+        baseColor: Color(red: 0.85, green: 0.78, blue: 0.65),
+        accentColor: Color(red: 0.45, green: 0.35, blue: 0.25),
         patternName: "sanyan_pattern"
     ),
     AsoStyle(
         name: "Alaari",
         description: "The crimson dream. Deep red woven with vibrant threads.",
-        baseColor: Color(red: 0.9, green: 0.2, blue: 0.25), // Crimson
+        baseColor: Color(red: 0.9, green: 0.2, blue: 0.25),
         accentColor: Color.yellow,
         patternName: "alaari_pattern"
     ),
     AsoStyle(
         name: "Etu",
         description: "The dark indigo. A symbol of royalty and depth.",
-        baseColor: Color(red: 0.1, green: 0.15, blue: 0.4), // Deep Indigo
+        baseColor: Color(red: 0.1, green: 0.15, blue: 0.4),
         accentColor: Color.white,
         patternName: "etu_pattern"
     )
